@@ -20,7 +20,9 @@
     },
   ],
   "files": [
+    { "path": "README.md", "target-membership": [ "GameHub tvOS/resources" ] },
     { "path": ".swiftlint.yml", "target-membership": [ "GameHub tvOS/resources" ] },
+    { "path": ".swiftformat", "target-membership": [ "GameHub tvOS/resources" ] },
     {
       "kind": "folder",
       "path": "iOS",
