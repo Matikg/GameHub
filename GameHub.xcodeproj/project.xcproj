@@ -10,7 +10,17 @@
       "Base",
     ],
   },
+  "packages": [
+    {
+      "kind": "remote",
+      "repository": "https://github.com/SimplyDanny/SwiftLintPlugins",
+      "version": {
+        "up-to-next-major-version": "0.65.1",
+      },
+    },
+  ],
   "files": [
+    { "path": ".swiftlint.yml", "target-membership": [ "GameHub tvOS/resources" ] },
     {
       "kind": "folder",
       "path": "iOS",
@@ -65,6 +75,9 @@
       "id": "E875F44330D886F300526A00",
       "product": "Products/GameHub iOS.app",
       "product-type": "application",
+      "dependencies": [
+        { "kind": "package", "package": "SwiftLintPlugins", "product-name": "SwiftLintBuildToolPlugin", "product-type": "build-tool-plugin" },
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
@@ -172,6 +185,7 @@
       "product-type": "bundle.unit-test",
       "test-host-target": "GameHub iOS",
       "dependencies": [
+        { "kind": "package", "package": "SwiftLintPlugins", "product-name": "SwiftLintBuildToolPlugin", "product-type": "build-tool-plugin" },
         "GameHub iOS",
       ],
       "build-phases": [
@@ -267,6 +281,9 @@
       "id": "E875F46A30D8871300526A00",
       "product": "Products/GameHub tvOS.app",
       "product-type": "application",
+      "dependencies": [
+        { "kind": "package", "package": "SwiftLintPlugins", "product-name": "SwiftLintBuildToolPlugin", "product-type": "build-tool-plugin" },
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
@@ -367,6 +384,7 @@
       "product-type": "bundle.unit-test",
       "test-host-target": "GameHub tvOS",
       "dependencies": [
+        { "kind": "package", "package": "SwiftLintPlugins", "product-name": "SwiftLintBuildToolPlugin", "product-type": "build-tool-plugin" },
         "GameHub tvOS",
       ],
       "build-phases": [

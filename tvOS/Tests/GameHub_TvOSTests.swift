@@ -1,5 +1,5 @@
 import Testing
-@testable import GameHub_TvOS
+@testable import GameHub_tvOS
 
 struct GameHub_TvOSTests {
 

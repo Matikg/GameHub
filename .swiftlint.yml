@@ -1,0 +1,73 @@
+# ================================
+# SwiftLint configuration
+# Project: GameHub
+# ================================
+
+included:
+  - iOS
+  - tvOS
+
+excluded:
+  - DerivedData
+  - .build
+  - Preview Content
+  - Pods
+  - Carthage
+  - Frameworks
+  - Scripts
+
+opt_in_rules:
+  - empty_count
+  - empty_string
+  - first_where
+  - implicit_return
+  - let_var_whitespace
+  - redundant_nil_coalescing
+  - redundant_type_annotation
+  - sorted_imports
+  - explicit_init
+  - implicit_optional_initialization
+  - toggle_bool
+  - weak_delegate
+  - closure_body_length
+  - function_body_length
+  - file_length
+
+disabled_rules:
+  - line_length
+  - multiple_closures_with_trailing_closure
+  - opening_brace
+
+warning_threshold: 10
+
+identifier_name:
+  min_length:
+    warning: 2
+  excluded:
+    - id
+    - x
+    - y
+
+type_name:
+  min_length:
+    warning: 3
+
+function_parameter_count:
+  warning: 6
+  error: 8
+
+closure_body_length:
+  warning: 80
+  error: 120
+
+function_body_length:
+  warning: 60
+  error: 120
+
+file_length:
+  warning: 500
+  error: 800
+
+trailing_whitespace:
+  ignores_empty_lines: true
+  ignores_comments: true
