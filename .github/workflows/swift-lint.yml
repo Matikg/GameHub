@@ -1,0 +1,46 @@
+name: Swift lint
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swift-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install Linux tools pinned in Mintfile
+        shell: bash
+        run: |
+          lint_version=$(awk -F@ '$1 == "realm/SwiftLint" {print $2}' Mintfile)
+          format_version=$(awk -F@ '$1 == "nicklockwood/SwiftFormat" {print $2}' Mintfile)
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -O "https://github.com/realm/SwiftLint/releases/download/$lint_version/swiftlint_linux_amd64.zip"
+          curl -fsSL --retry 3 -O "https://github.com/nicklockwood/SwiftFormat/releases/download/$format_version/swiftformat_linux.zip"
+          sha256sum --check "$GITHUB_WORKSPACE/.github/swift-tools.sha256"
+          unzip -q swiftlint_linux_amd64.zip swiftlint
+          unzip -q swiftformat_linux.zip
+          mv swiftformat_linux swiftformat
+          chmod +x swiftlint swiftformat
+
+      - name: SwiftLint
+        id: swiftlint
+        run: '"$RUNNER_TEMP/swiftlint" lint --strict'
+
+      - name: SwiftFormat
+        if: ${{ !cancelled() && steps.swiftlint.outcome != 'skipped' }}
+        run: '"$RUNNER_TEMP/swiftformat" . --lint'
