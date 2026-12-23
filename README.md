@@ -41,9 +41,10 @@ The Linux job checks formatting, runs SwiftLint in strict mode and tests the
 `DependencyInjection` package. When changing a version in `Mintfile`, update
 the corresponding Linux release checksum in `.github/swift-tools.sha256`.
 
-The app project uses the JSON `project.xcproj` format and requires Xcode 27.
-CI runs both schemes on one Mac. To reproduce the tests with Xcode 27.3,
-install the iOS and tvOS 27 simulator runtimes and run from the project root:
+CI runs both schemes on one Intel Mac with Xcode 26.6. Keep the project in
+`project.pbxproj` format so that Xcode 26 can open it. To run locally with
+Xcode 26.6 or 27.3, install iOS and tvOS simulators matching the major SDK
+version and run these commands from the project root:
 
 ```bash
 bash .github/test-simulator.sh iOS

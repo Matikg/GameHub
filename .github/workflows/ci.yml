@@ -53,11 +53,10 @@ jobs:
 
   test:
     name: Test iOS and tvOS
-    # The JSON project.xcproj format requires Xcode 27 or later.
-    runs-on: xcode-27
+    runs-on: macos-26-intel
     timeout-minutes: 45
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@v6
         with:
