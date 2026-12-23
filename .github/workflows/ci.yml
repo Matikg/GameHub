@@ -21,7 +21,7 @@ concurrency:
 jobs:
   quality:
     name: Code Quality
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 30
 
     steps:
@@ -30,9 +30,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Select Xcode 27.3
+      - name: Select Xcode 26.6
         run: |
-          sudo xcode-select -s /Applications/Xcode_27.3.app/Contents/Developer
+          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
           xcodebuild -version
           swift --version
 
@@ -48,7 +48,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/mint
-          key: mint-${{ runner.os }}-${{ runner.arch }}-xcode-27.3-${{ hashFiles('Mintfile') }}
+          key: mint-${{ runner.os }}-${{ runner.arch }}-xcode-26.6-${{ hashFiles('Mintfile') }}
 
       - name: Install pinned tools
         run: |
@@ -68,7 +68,7 @@ jobs:
 
   test:
     name: Test ${{ matrix.platform }}
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 45
 
     strategy:
@@ -91,9 +91,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Select Xcode 27.3
+      - name: Select Xcode 26.6
         run: |
-          sudo xcode-select -s /Applications/Xcode_27.3.app/Contents/Developer
+          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
           xcodebuild -version
           swift --version
 
@@ -122,7 +122,7 @@ jobs:
           matches = []
 
           for runtime, devices in data["devices"].items():
-              if f"SimRuntime.{runtime_name}-27-3" not in runtime:
+              if f"SimRuntime.{runtime_name}-26-5" not in runtime:
                   continue
 
               for device in devices:
@@ -132,7 +132,7 @@ jobs:
           if not matches:
               sys.exit(
                   f"No available {device_prefix} simulator found for "
-                  f"{runtime_name} 27.3. Check the simulator list above."
+                  f"{runtime_name} 26.5. Check the simulator list above."
               )
 
           name, udid = sorted(matches)[0]
