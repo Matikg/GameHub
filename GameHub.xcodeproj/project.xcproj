@@ -20,6 +20,9 @@
     }, {
       "kind": "local",
       "path": "DependencyInjection",
+    }, {
+      "kind": "local",
+      "path": "LocalConnection",
     },
   ],
   "files": [
@@ -36,6 +39,8 @@
             "App/AppEntry.swift",
             "App/Assets.xcassets",
             "App/ContentView.swift",
+            "App/JoinView.swift",
+            "App/PlayerRoundView.swift",
           ],
         }, {
           "target": "GameHub iOSTests",
@@ -91,6 +96,16 @@
       "package-product-members": [
         {
           "product-name": "DependencyInjection",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+        {
+          "package": "LocalConnection",
+          "product-name": "LocalConnection",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+        {
+          "package": "LocalConnection",
+          "product-name": "ConnectionDemo",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],
@@ -153,7 +168,9 @@
         "GCC_WARN_UNUSED_FUNCTION": "YES",
         "GCC_WARN_UNUSED_VARIABLE": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "Config/Info.plist",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.games",
+        "INFOPLIST_KEY_NSLocalNetworkUsageDescription": "GameHub connects phones to the Apple TV so that everyone can play together.",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",
         "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
@@ -306,6 +323,16 @@
           "product-name": "DependencyInjection",
           "build-phase": { "build-phase": "frameworks" },
         },
+        {
+          "package": "LocalConnection",
+          "product-name": "LocalConnection",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+        {
+          "package": "LocalConnection",
+          "product-name": "ConnectionDemo",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "ALWAYS_SEARCH_USER_PATHS": "NO",
@@ -366,7 +393,9 @@
         "GCC_WARN_UNUSED_FUNCTION": "YES",
         "GCC_WARN_UNUSED_VARIABLE": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "Config/Info.plist",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.games",
+        "INFOPLIST_KEY_NSLocalNetworkUsageDescription": "GameHub connects phones to the Apple TV so that everyone can play together.",
         "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
         "INFOPLIST_KEY_UIUserInterfaceStyle": "Automatic",
         "LD_RUNPATH_SEARCH_PATHS": [
