@@ -21,149 +21,65 @@ concurrency:
 jobs:
   quality:
     name: Code Quality
-    runs-on: macos-26
-    timeout-minutes: 30
-
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
-      - name: Select Xcode 26.6
+      - name: Install Linux tools pinned in Mintfile
+        shell: bash
         run: |
-          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
-          xcodebuild -version
-          swift --version
-
-      - name: Install Mint
-        run: brew install mint
-
-      - name: Configure Mint paths
-        run: |
-          echo "MINT_PATH=$RUNNER_TEMP/mint/packages" >> "$GITHUB_ENV"
-          echo "MINT_LINK_PATH=$RUNNER_TEMP/mint/bin" >> "$GITHUB_ENV"
-
-      - name: Restore Mint cache
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/mint
-          key: mint-${{ runner.os }}-${{ runner.arch }}-xcode-26.6-${{ hashFiles('Mintfile') }}
-
-      - name: Install pinned tools
-        run: |
-          mint bootstrap
-
-          echo "SwiftLint version:"
-          mint run swiftlint version
-
-          echo "SwiftFormat version:"
-          mint run swiftformat --version
+          lint_version=$(awk -F@ '$1 == "realm/SwiftLint" {print $2}' Mintfile)
+          format_version=$(awk -F@ '$1 == "nicklockwood/SwiftFormat" {print $2}' Mintfile)
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -O "https://github.com/realm/SwiftLint/releases/download/$lint_version/swiftlint_linux_amd64.zip"
+          curl -fsSL --retry 3 -O "https://github.com/nicklockwood/SwiftFormat/releases/download/$format_version/swiftformat_linux.zip"
+          sha256sum --check "$GITHUB_WORKSPACE/.github/swift-tools.sha256"
+          unzip -q swiftlint_linux_amd64.zip swiftlint
+          unzip -q swiftformat_linux.zip
+          mv swiftformat_linux swiftformat
+          chmod +x swiftlint swiftformat
 
       - name: Check formatting
-        run: mint run swiftformat . --lint
+        run: '"$RUNNER_TEMP/swiftformat" . --lint'
 
       - name: Run SwiftLint
-        run: mint run swiftlint lint --strict
+        run: '"$RUNNER_TEMP/swiftlint" lint --strict'
+
+      - name: Test DependencyInjection
+        run: swift test --package-path DependencyInjection
 
   test:
-    name: Test ${{ matrix.platform }}
-    runs-on: macos-26
+    name: Test iOS and tvOS
+    # The JSON project.xcproj format requires Xcode 27 or later.
+    runs-on: xcode-27
     timeout-minutes: 45
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: iOS
-            scheme: GameHub iOS
-            runtime: iOS
-            device_prefix: iPhone
-
-          - platform: tvOS
-            scheme: GameHub tvOS
-            runtime: tvOS
-            device_prefix: Apple TV
-
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
-      - name: Select Xcode 26.6
+      - name: Show Xcode and simulator runtimes
         run: |
-          sudo xcode-select -s /Applications/Xcode_26.6.app/Contents/Developer
           xcodebuild -version
-          swift --version
-
-      - name: Show schemes and simulator runtimes
-        run: |
-          xcodebuild -list -project GameHub.xcodeproj
           xcrun simctl list runtimes
-          xcrun simctl list devices available
 
-      - name: Select simulator
-        id: simulator
-        env:
-          RUNTIME_NAME: ${{ matrix.runtime }}
-          DEVICE_PREFIX: ${{ matrix.device_prefix }}
-        run: |
-          DEVICE_ID=$(
-            xcrun simctl list devices available --json | python3 -c '
-          import json
-          import os
-          import sys
+      - name: Test iOS
+        run: bash .github/test-simulator.sh iOS
 
-          data = json.load(sys.stdin)
-          runtime_name = os.environ["RUNTIME_NAME"]
-          device_prefix = os.environ["DEVICE_PREFIX"]
-
-          matches = []
-
-          for runtime, devices in data["devices"].items():
-              if f"SimRuntime.{runtime_name}-26-5" not in runtime:
-                  continue
-
-              for device in devices:
-                  if device.get("isAvailable") and device["name"].startswith(device_prefix):
-                      matches.append((device["name"], device["udid"]))
-
-          if not matches:
-              sys.exit(
-                  f"No available {device_prefix} simulator found for "
-                  f"{runtime_name} 26.5. Check the simulator list above."
-              )
-
-          name, udid = sorted(matches)[0]
-          print(f"Selected simulator: {name} ({udid})", file=sys.stderr)
-          print(udid)
-          '
-          )
-
-          echo "id=$DEVICE_ID" >> "$GITHUB_OUTPUT"
-
-      - name: Build and test ${{ matrix.platform }}
-        env:
-          PLATFORM: ${{ matrix.platform }}
-          SCHEME: ${{ matrix.scheme }}
-          SIMULATOR_ID: ${{ steps.simulator.outputs.id }}
-        run: |
-          set -o pipefail
-
-          xcodebuild test \
-            -project GameHub.xcodeproj \
-            -scheme "$SCHEME" \
-            -destination "platform=$PLATFORM Simulator,id=$SIMULATOR_ID" \
-            -resultBundlePath "TestResults-$PLATFORM.xcresult" \
-            -skipPackagePluginValidation \
-            CODE_SIGNING_ALLOWED=NO
+      - name: Test tvOS
+        if: ${{ !cancelled() }}
+        run: bash .github/test-simulator.sh tvOS
 
       - name: Upload test results on failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
-          name: test-results-${{ matrix.platform }}
-          path: TestResults-${{ matrix.platform }}.xcresult
+          name: test-results
+          path: ${{ runner.temp }}/GameHub.*/TestResults-*.xcresult
           if-no-files-found: ignore
           retention-days: 7

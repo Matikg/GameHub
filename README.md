@@ -34,3 +34,18 @@ mint run swiftformat .
 ```
 
 The Xcode project also uses the SwiftLint build tool plugin when building its targets.
+
+## CI
+
+The Linux job checks formatting, runs SwiftLint in strict mode and tests the
+`DependencyInjection` package. When changing a version in `Mintfile`, update
+the corresponding Linux release checksum in `.github/swift-tools.sha256`.
+
+The app project uses the JSON `project.xcproj` format and requires Xcode 27.
+CI runs both schemes on one Mac. To reproduce the tests with Xcode 27.3,
+install the iOS and tvOS 27 simulator runtimes and run from the project root:
+
+```bash
+bash .github/test-simulator.sh iOS
+bash .github/test-simulator.sh tvOS
+```
