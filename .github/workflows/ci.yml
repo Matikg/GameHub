@@ -1,0 +1,168 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Code Quality
+    runs-on: xcode-27
+    timeout-minutes: 30
+
+    env:
+      MINT_PATH: ${{ runner.temp }}/mint/packages
+      MINT_LINK_PATH: ${{ runner.temp }}/mint/bin
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode 27.3
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.3.app/Contents/Developer
+          xcodebuild -version
+          swift --version
+
+      - name: Install Mint
+        run: brew install mint
+
+      - name: Restore Mint cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/mint
+          key: mint-${{ runner.os }}-${{ runner.arch }}-xcode-27.3-${{ hashFiles('Mintfile') }}
+
+      - name: Install pinned tools
+        run: |
+          mint bootstrap
+
+          echo "SwiftLint version:"
+          mint run swiftlint version
+
+          echo "SwiftFormat version:"
+          mint run swiftformat --version
+
+      - name: Check formatting
+        run: mint run swiftformat . --lint
+
+      - name: Run SwiftLint
+        run: mint run swiftlint lint --strict
+
+  test:
+    name: Test ${{ matrix.platform }}
+    runs-on: xcode-27
+    timeout-minutes: 45
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: iOS
+            scheme: GameHub iOS
+            runtime: iOS
+            device_prefix: iPhone
+
+          - platform: tvOS
+            scheme: GameHub tvOS
+            runtime: tvOS
+            device_prefix: Apple TV
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode 27.3
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.3.app/Contents/Developer
+          xcodebuild -version
+          swift --version
+
+      - name: Show schemes and simulator runtimes
+        run: |
+          xcodebuild -list -project GameHub.xcodeproj
+          xcrun simctl list runtimes
+          xcrun simctl list devices available
+
+      - name: Select simulator
+        id: simulator
+        env:
+          RUNTIME_NAME: ${{ matrix.runtime }}
+          DEVICE_PREFIX: ${{ matrix.device_prefix }}
+        run: |
+          DEVICE_ID=$(
+            xcrun simctl list devices available --json | python3 -c '
+          import json
+          import os
+          import sys
+
+          data = json.load(sys.stdin)
+          runtime_name = os.environ["RUNTIME_NAME"]
+          device_prefix = os.environ["DEVICE_PREFIX"]
+
+          matches = []
+
+          for runtime, devices in data["devices"].items():
+              if f"SimRuntime.{runtime_name}-27-3" not in runtime:
+                  continue
+
+              for device in devices:
+                  if device.get("isAvailable") and device["name"].startswith(device_prefix):
+                      matches.append((device["name"], device["udid"]))
+
+          if not matches:
+              sys.exit(
+                  f"No available {device_prefix} simulator found for "
+                  f"{runtime_name} 27.3. Check the simulator list above."
+              )
+
+          name, udid = sorted(matches)[0]
+          print(f"Selected simulator: {name} ({udid})", file=sys.stderr)
+          print(udid)
+          '
+          )
+
+          echo "id=$DEVICE_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Build and test ${{ matrix.platform }}
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          SCHEME: ${{ matrix.scheme }}
+          SIMULATOR_ID: ${{ steps.simulator.outputs.id }}
+        run: |
+          set -o pipefail
+
+          xcodebuild test \
+            -project GameHub.xcodeproj \
+            -scheme "$SCHEME" \
+            -destination "platform=$PLATFORM Simulator,id=$SIMULATOR_ID" \
+            -resultBundlePath "TestResults-$PLATFORM.xcresult" \
+            -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload test results on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.platform }}
+          path: TestResults-${{ matrix.platform }}.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
