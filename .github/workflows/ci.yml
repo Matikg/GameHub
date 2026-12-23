@@ -24,10 +24,6 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 30
 
-    env:
-      MINT_PATH: ${{ runner.temp }}/mint/packages
-      MINT_LINK_PATH: ${{ runner.temp }}/mint/bin
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -42,6 +38,11 @@ jobs:
 
       - name: Install Mint
         run: brew install mint
+
+      - name: Configure Mint paths
+        run: |
+          echo "MINT_PATH=$RUNNER_TEMP/mint/packages" >> "$GITHUB_ENV"
+          echo "MINT_LINK_PATH=$RUNNER_TEMP/mint/bin" >> "$GITHUB_ENV"
 
       - name: Restore Mint cache
         uses: actions/cache@v4
