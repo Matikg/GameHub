@@ -62,16 +62,30 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Prepare disposable Xcode 26 checkout
+        shell: bash
+        run: |
+          shasum -a 256 -c .github/xcode26.sha256 || {
+            echo "::error::Run bash .github/refresh-xcode26.sh using Xcode 27.3 and commit the updated CI files."
+            exit 1
+          }
+          mkdir "$RUNNER_TEMP/GameHub"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/GameHub" --exclude='GameHub.xcodeproj/project.xcproj'
+          cp .github/xcode26.pbxproj "$RUNNER_TEMP/GameHub/GameHub.xcodeproj/project.pbxproj"
+
       - name: Show Xcode and simulator runtimes
         run: |
           xcodebuild -version
           xcrun simctl list runtimes
 
       - name: Test iOS
+        id: ios
+        working-directory: ${{ runner.temp }}/GameHub
         run: bash .github/test-simulator.sh iOS
 
       - name: Test tvOS
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.ios.outcome != 'skipped' }}
+        working-directory: ${{ runner.temp }}/GameHub
         run: bash .github/test-simulator.sh tvOS
 
       - name: Upload test results on failure

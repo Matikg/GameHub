@@ -41,10 +41,13 @@ The Linux job checks formatting, runs SwiftLint in strict mode and tests the
 `DependencyInjection` package. When changing a version in `Mintfile`, update
 the corresponding Linux release checksum in `.github/swift-tools.sha256`.
 
-CI runs both schemes on one Intel Mac with Xcode 26.6. Keep the project in
-`project.pbxproj` format so that Xcode 26 can open it. To run locally with
-Xcode 26.6 or 27.3, install iOS and tvOS simulators matching the major SDK
-version and run these commands from the project root:
+Keep using the JSON `GameHub.xcodeproj/project.xcproj` project with Xcode 27.
+The Intel runner uses Xcode 26.6 and a generated project in a temporary
+checkout. When you change `project.xcproj`, run `bash .github/refresh-xcode26.sh`
+with Xcode 27.3 and commit the updated `.github/xcode26.pbxproj` and
+`.github/xcode26.sha256`. CI checks the source file's checksum before testing.
+
+To run both schemes locally, install the iOS and tvOS 27 simulators and run:
 
 ```bash
 bash .github/test-simulator.sh iOS

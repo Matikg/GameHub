@@ -258,8 +258,8 @@
 			mainGroup = 2FD5604B9104B8DADD8F726F;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				E82B85B030DBFA6F0077152D /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,
-				E82B85B130DBFA6F0077152D /* XCLocalSwiftPackageReference "DependencyInjection" */,
+				E84BDE4930DBFE8500F40A09 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,
+				E84BDE4A30DBFE8500F40A09 /* XCLocalSwiftPackageReference "DependencyInjection" */,
 			);
 			preferredProjectObjectVersion = 100;
 			productRefGroup = C0881F0D74CDF1CA52BE3783 /* Products */;
@@ -1069,14 +1069,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		E82B85B130DBFA6F0077152D /* XCLocalSwiftPackageReference "DependencyInjection" */ = {
+		E84BDE4A30DBFE8500F40A09 /* XCLocalSwiftPackageReference "DependencyInjection" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = DependencyInjection;
 		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		E82B85B030DBFA6F0077152D /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */ = {
+		E84BDE4930DBFE8500F40A09 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SimplyDanny/SwiftLintPlugins";
 			requirement = {
@@ -1089,17 +1089,17 @@
 /* Begin XCSwiftPackageProductDependency section */
 		1F2F8C428E17D3E0F1DFEB19 /* SwiftLintBuildToolPlugin */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E82B85B030DBFA6F0077152D /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
+			package = E84BDE4930DBFE8500F40A09 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
 		};
 		26F6D00E1FD16D39547FF7F0 /* SwiftLintBuildToolPlugin */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E82B85B030DBFA6F0077152D /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
+			package = E84BDE4930DBFE8500F40A09 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
 		};
 		3885354EF1DFEAB5E8007E3B /* DependencyInjection */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E82B85B130DBFA6F0077152D /* XCLocalSwiftPackageReference "DependencyInjection" */;
+			package = E84BDE4A30DBFE8500F40A09 /* XCLocalSwiftPackageReference "DependencyInjection" */;
 			productName = DependencyInjection;
 		};
 		97E49C7CB110F606CAE23701 /* DependencyInjection */ = {
@@ -1108,12 +1108,12 @@
 		};
 		BB5BC05A239F4627D8D523AC /* SwiftLintBuildToolPlugin */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E82B85B030DBFA6F0077152D /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
+			package = E84BDE4930DBFE8500F40A09 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
 		};
 		CA44208729A1C5B94F99EFF8 /* SwiftLintBuildToolPlugin */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = E82B85B030DBFA6F0077152D /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
+			package = E84BDE4930DBFE8500F40A09 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
 		};
 /* End XCSwiftPackageProductDependency section */
