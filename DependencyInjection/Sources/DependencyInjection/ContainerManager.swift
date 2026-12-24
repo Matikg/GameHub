@@ -1,5 +1,6 @@
 import Foundation
 
+@MainActor
 public final class ContainerManager {
     public static let shared = ContainerManager()
     private var containers: [String: ContainerInterface] = [:]
