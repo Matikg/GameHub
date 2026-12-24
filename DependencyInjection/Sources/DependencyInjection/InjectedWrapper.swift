@@ -5,6 +5,7 @@ public struct Injected<T> {
     private let scope: Scope
     private var storage: T?
 
+    @MainActor
     public var wrappedValue: T {
         mutating get {
             if let value = storage {

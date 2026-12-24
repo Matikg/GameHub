@@ -1,14 +1,17 @@
-import ConnectionDemo
-import LocalConnection
 import SwiftUI
 
 @main
 struct AppEntry: App {
-    @State private var model = PlayerDemoModel(client: HubClient(playerID: .persistent()))
+    private let rootViewModel: RootViewModel
+
+    init() {
+        AppDependencies.register()
+        rootViewModel = RootViewModel()
+    }
 
     var body: some Scene {
         WindowGroup {
-            ContentView(model: model)
+            RootView(viewModel: rootViewModel)
         }
     }
 }
