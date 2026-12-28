@@ -47,6 +47,11 @@ public final class HostDemoModel {
         await host.open(name: name)
     }
 
+    public func stop() async {
+        listening?.cancel()
+        await host.close()
+    }
+
     public func startRound() async {
         guard connectedCount > 0 else { return }
         let question = DemoQuestion.question(number: roundNumber)

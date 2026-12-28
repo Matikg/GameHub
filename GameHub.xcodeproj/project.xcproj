@@ -23,6 +23,9 @@
     }, {
       "kind": "local",
       "path": "LocalConnection",
+    }, {
+      "kind": "local",
+      "path": "Router",
     },
   ],
   "files": [
@@ -36,11 +39,15 @@
         {
           "target": "GameHub iOS",
           "inclusions": [
+            "App/AppDependencies.swift",
             "App/AppEntry.swift",
-            "App/Assets.xcassets",
-            "App/ContentView.swift",
-            "App/JoinView.swift",
-            "App/PlayerRoundView.swift",
+            "Navigation/MobileRoute.swift",
+            "Presentation/Demo/ContentView.swift",
+            "Presentation/Demo/JoinView.swift",
+            "Presentation/Demo/PlayerRoundView.swift",
+            "Presentation/Root/RootView.swift",
+            "Presentation/Root/RootViewModel.swift",
+            "Resources/Assets.xcassets",
           ],
         }, {
           "target": "GameHub iOSTests",
@@ -95,17 +102,20 @@
       ],
       "package-product-members": [
         {
+          "package": "DependencyInjection",
           "product-name": "DependencyInjection",
           "build-phase": { "build-phase": "frameworks" },
-        },
-        {
+        }, {
+          "package": "LocalConnection",
+          "product-name": "ConnectionDemo",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "package": "LocalConnection",
           "product-name": "LocalConnection",
           "build-phase": { "build-phase": "frameworks" },
-        },
-        {
-          "package": "LocalConnection",
-          "product-name": "ConnectionDemo",
+        }, {
+          "package": "Router",
+          "product-name": "Router",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],
@@ -322,15 +332,17 @@
           "package": "DependencyInjection",
           "product-name": "DependencyInjection",
           "build-phase": { "build-phase": "frameworks" },
-        },
-        {
+        }, {
+          "package": "LocalConnection",
+          "product-name": "ConnectionDemo",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "package": "LocalConnection",
           "product-name": "LocalConnection",
           "build-phase": { "build-phase": "frameworks" },
-        },
-        {
-          "package": "LocalConnection",
-          "product-name": "ConnectionDemo",
+        }, {
+          "package": "Router",
+          "product-name": "Router",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],

@@ -3,7 +3,7 @@ import LocalConnection
 import SwiftUI
 
 struct ContentView: View {
-    let model: HostDemoModel
+    @State private var model = HostDemoModel(host: HubHost())
 
     @FocusState private var isStartFocused: Bool
 
@@ -27,6 +27,10 @@ struct ContentView: View {
             // The screen saver would interrupt the game, since nobody touches the remote.
             UIApplication.shared.isIdleTimerDisabled = true
             await model.start(name: UIDevice.current.name)
+        }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            Task { await model.stop() }
         }
     }
 

@@ -35,6 +35,11 @@ public final class PlayerDemoModel {
         await client.startSearching()
     }
 
+    public func stop() async {
+        listening?.cancel()
+        await client.stop()
+    }
+
     public func join(_ hub: DiscoveredHub, code: String, name: String) async {
         failure = nil
         phase = .lobby

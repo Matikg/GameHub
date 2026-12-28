@@ -1,26 +1,16 @@
-// swift-tools-version: 5.9
-// The swift-tools-version declares the minimum version of Swift required to build this package.
+// swift-tools-version: 6.2
 
 import PackageDescription
 
 let package = Package(
     name: "DependencyInjection",
+    // macOS is listed only so that `swift test` can run without a simulator.
+    platforms: [.iOS(.v26), .tvOS(.v26), .macOS(.v15)],
     products: [
-        // Products define the executables and libraries a package produces, making them visible to other packages.
-        .library(
-            name: "DependencyInjection",
-            targets: ["DependencyInjection"]
-        )
+        .library(name: "DependencyInjection", targets: ["DependencyInjection"])
     ],
     targets: [
-        // Targets are the basic building blocks of a package, defining a module or a test suite.
-        // Targets can depend on other targets in this package and products from dependencies.
-        .target(
-            name: "DependencyInjection"
-        ),
-        .testTarget(
-            name: "DependencyInjectionTests",
-            dependencies: ["DependencyInjection"]
-        )
+        .target(name: "DependencyInjection"),
+        .testTarget(name: "DependencyInjectionTests", dependencies: ["DependencyInjection"])
     ]
 )

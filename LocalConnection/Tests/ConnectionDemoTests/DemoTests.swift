@@ -1,5 +1,5 @@
 @testable import ConnectionDemo
-import LocalConnection
+@testable import LocalConnection
 import Testing
 
 struct DemoRoundTests {
@@ -34,6 +34,34 @@ struct DemoRoundTests {
 
 @MainActor
 struct DemoModelTests {
+    @Test func playerJoinsWithDisplayedCodeAndLeavesOnExit() async throws {
+        var configuration = HubConfiguration()
+        configuration.advertises = false
+        configuration.includesPeerToPeer = false
+        let host = HubHost(configuration: configuration)
+        let tv = HostDemoModel(host: host)
+        await tv.start(name: "TV")
+        try #require(await waits {
+            // Before the listener is ready, its port can still be zero.
+            guard tv.room != nil, let port = await host.port else { return false }
+            return port.rawValue != 0
+        })
+        let room = try #require(tv.room)
+        #expect(room.code.count == 4)
+
+        // Connect directly so the test doesn't depend on Bonjour discovery.
+        let port = try #require(await host.port)
+        let hub = DiscoveredHub(id: room.id, name: room.name, endpoint: .hostPort(host: "127.0.0.1", port: port))
+        let phone = PlayerDemoModel(client: HubClient(playerID: PlayerID(), configuration: configuration))
+        await phone.start()
+        await phone.join(hub, code: room.code, name: "Ola")
+        #expect(await waits { phone.state == .connected(hub) && tv.connectedCount == 1 })
+        await phone.stop()
+        #expect(await waits { tv.players.isEmpty })
+        await tv.stop()
+        #expect(await host.port == nil)
+    }
+
     @Test func hostFinishesRoundWhenLastMissingPlayerDisconnects() async throws {
         let host = FakeHost()
         let model = HostDemoModel(host: host)
@@ -103,9 +131,9 @@ struct DemoModelTests {
         #expect(model.answer == nil)
     }
 
-    private func waits(_ condition: () -> Bool) async -> Bool {
+    private func waits(_ condition: @MainActor () async -> Bool) async -> Bool {
         for _ in 0 ..< 200 {
-            if condition() { return true }
+            if await condition() { return true }
             try? await Task.sleep(for: .milliseconds(5))
         }
         return false

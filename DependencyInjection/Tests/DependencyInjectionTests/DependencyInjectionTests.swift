@@ -1,12 +1,18 @@
-@testable import DependencyInjection
-import XCTest
+import DependencyInjection
+import Testing
 
-final class DependencyInjectionTests: XCTestCase {
-    func testExample() {
-        // XCTest Documentation
-        // https://developer.apple.com/documentation/xctest
+@MainActor
+struct DependencyInjectionTests {
+    private final class Service {}
 
-        // Defining Test Cases and Test Methods
-        // https://developer.apple.com/documentation/xctest/defining_test_cases_and_test_methods
+    @Test func injectedResolvesRegisteredInstance() {
+        let manager = ContainerManager.shared
+        let scope = Scope.custom("injection-test")
+        defer { manager.removeContainer(for: scope) }
+
+        let service = Service()
+        manager.container(for: scope).register(Service.self, instance: service)
+        @Injected(scope: scope) var injected: Service
+        #expect(injected === service)
     }
 }

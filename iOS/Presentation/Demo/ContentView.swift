@@ -3,10 +3,10 @@ import LocalConnection
 import SwiftUI
 
 struct ContentView: View {
-    let model: PlayerDemoModel
+    @State private var model = PlayerDemoModel(client: HubClient(playerID: .persistent()))
 
     var body: some View {
-        NavigationStack {
+        ZStack {
             switch model.state {
             case .idle, .searching, .joining:
                 JoinView(model: model)
@@ -20,6 +20,10 @@ struct ContentView: View {
         .onChange(of: isInRoom) { _, isInRoom in
             // A locked phone drops out of the game.
             UIApplication.shared.isIdleTimerDisabled = isInRoom
+        }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            Task { await model.stop() }
         }
     }
 
