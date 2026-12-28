@@ -6,10 +6,12 @@
 included:
   - iOS
   - tvOS
+  - LocalConnection
 
 excluded:
   - DerivedData
   - .build
+  - LocalConnection/.build
   - Preview Content
   - Pods
   - Carthage
